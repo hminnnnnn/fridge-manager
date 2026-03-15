@@ -1,27 +1,28 @@
 // src/app/settings/page.tsx
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BottomNav } from '@/components/bottom-nav'
 
 export default function SettingsPage() {
   const router = useRouter()
-  const supabase = useMemo(() => createClient(), [])
   const [email, setEmail] = useState('')
   const [displayName, setDisplayName] = useState('')
 
   useEffect(() => {
+    const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
         setEmail(user.email || '')
         setDisplayName(user.user_metadata?.full_name || user.email || '')
       }
     })
-  }, [supabase])
+  }, [])
 
   const handleLogout = async () => {
+    const supabase = createClient()
     await supabase.auth.signOut()
     router.push('/')
   }
