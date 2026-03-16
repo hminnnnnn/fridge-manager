@@ -4,17 +4,50 @@ import { Badge } from '@/components/ui/badge'
 import type { FridgeItem, ItemStatus } from '@/lib/types'
 import { calculateStatus, calculateDaysUntilExpiry } from '@/lib/status'
 import Link from 'next/link'
+import {
+  Beef,
+  Fish,
+  Carrot,
+  Apple,
+  Milk,
+  Snowflake,
+  Flame,
+  GlassWater,
+  Package,
+  Check,
+  ChevronRight,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
-const CATEGORY_ICONS: Record<string, string> = {
-  '육류': '🥩', '해산물': '🐟', '채소': '🥬', '과일': '🍎',
-  '유제품': '🥛', '냉동': '🧊', '양념': '🧂', '음료': '🥤', '기타': '📦',
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  '육류': Beef,
+  '해산물': Fish,
+  '채소': Carrot,
+  '과일': Apple,
+  '유제품': Milk,
+  '냉동': Snowflake,
+  '양념': Flame,
+  '음료': GlassWater,
+  '기타': Package,
+}
+
+const CATEGORY_COLORS: Record<string, string> = {
+  '육류': 'bg-red-50 text-red-500',
+  '해산물': 'bg-cyan-50 text-cyan-500',
+  '채소': 'bg-green-50 text-green-500',
+  '과일': 'bg-orange-50 text-orange-500',
+  '유제품': 'bg-sky-50 text-sky-500',
+  '냉동': 'bg-indigo-50 text-indigo-500',
+  '양념': 'bg-amber-50 text-amber-500',
+  '음료': 'bg-purple-50 text-purple-500',
+  '기타': 'bg-gray-50 text-gray-500',
 }
 
 const STATUS_STYLES: Record<ItemStatus, string> = {
-  fresh: 'bg-green-100 text-green-700',
-  expiring_soon: 'bg-orange-100 text-orange-700',
-  expired: 'bg-red-100 text-red-700',
-  consumed: 'bg-gray-100 text-gray-500',
+  fresh: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  expiring_soon: 'bg-amber-50 text-amber-700 border-amber-200',
+  expired: 'bg-red-50 text-red-700 border-red-200',
+  consumed: 'bg-gray-50 text-gray-500 border-gray-200',
 }
 
 const STATUS_LABELS: Record<ItemStatus, string> = {
@@ -29,7 +62,8 @@ interface ItemCardProps {
 export function ItemCard({ item, onConsume }: ItemCardProps) {
   const status = calculateStatus(item.expiry_date, item.consumed_at)
   const daysLeft = calculateDaysUntilExpiry(item.expiry_date)
-  const icon = CATEGORY_ICONS[item.category] || '📦'
+  const Icon = CATEGORY_ICONS[item.category] || Package
+  const iconColors = CATEGORY_COLORS[item.category] || 'bg-gray-50 text-gray-500'
 
   const dDayText = item.consumed_at
     ? '소비완료'
@@ -40,26 +74,29 @@ export function ItemCard({ item, onConsume }: ItemCardProps) {
     : `D-${daysLeft}`
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-100">
-      <span className="text-2xl">{icon}</span>
+    <div className="flex items-center gap-3 px-4 py-3.5 bg-white hover:bg-gray-50/50 transition-colors border-b border-gray-100 last:border-b-0">
+      <div className={`flex-shrink-0 size-10 rounded-xl flex items-center justify-center ${iconColors}`}>
+        <Icon className="size-5" />
+      </div>
 
       <Link href={`/items/${item.id}`} className="flex-1 min-w-0">
         <div className="font-medium text-gray-900 truncate">{item.name}</div>
-        <div className="text-xs text-gray-500">
+        <div className="text-xs text-gray-400 mt-0.5">
           {item.quantity}{item.unit} · {item.storage_type}
         </div>
       </Link>
 
-      <div className="flex flex-col items-end gap-1">
-        <Badge variant="outline" className={STATUS_STYLES[status]}>
+      <div className="flex flex-col items-end gap-1.5">
+        <Badge variant="outline" className={`text-[11px] font-semibold border ${STATUS_STYLES[status]}`}>
           {dDayText}
         </Badge>
         {status !== 'consumed' && onConsume && (
           <button
             onClick={() => onConsume(item.id)}
-            className="text-xs text-gray-400 hover:text-emerald-600"
+            className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition-colors"
           >
-            다 먹었어요
+            <Check className="size-3 stroke-[2.5]" />
+            소비
           </button>
         )}
       </div>
