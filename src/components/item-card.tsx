@@ -3,7 +3,6 @@
 import { Badge } from '@/components/ui/badge'
 import type { FridgeItem, ItemStatus } from '@/lib/types'
 import { calculateStatus, calculateDaysUntilExpiry } from '@/lib/status'
-import Link from 'next/link'
 import {
   Beef,
   Fish,
@@ -14,8 +13,7 @@ import {
   Flame,
   GlassWater,
   Package,
-  Check,
-  ChevronRight,
+  CircleCheckBig,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -50,16 +48,13 @@ const STATUS_STYLES: Record<ItemStatus, string> = {
   consumed: 'bg-gray-100 text-gray-500 border-0',
 }
 
-const STATUS_LABELS: Record<ItemStatus, string> = {
-  fresh: '신선', expiring_soon: '임박', expired: '만료', consumed: '소비완료',
-}
-
 interface ItemCardProps {
   item: FridgeItem
   onConsume?: (id: string) => void
+  onEdit?: (item: FridgeItem) => void
 }
 
-export function ItemCard({ item, onConsume }: ItemCardProps) {
+export function ItemCard({ item, onConsume, onEdit }: ItemCardProps) {
   const status = calculateStatus(item.expiry_date, item.consumed_at)
   const daysLeft = calculateDaysUntilExpiry(item.expiry_date)
   const Icon = CATEGORY_ICONS[item.category] || Package
@@ -73,33 +68,47 @@ export function ItemCard({ item, onConsume }: ItemCardProps) {
     ? 'D-Day'
     : `D-${daysLeft}`
 
+  const isConsumed = status === 'consumed'
+
   return (
-    <div className="flex items-center gap-3 px-4 py-3.5 bg-white hover:bg-gray-50/80 hover:shadow-sm transition-all border-b border-gray-100 last:border-b-0">
+    <div className="flex items-center gap-3 px-4 py-3.5 bg-white hover:bg-gray-50/80 transition-all border-b border-gray-100 last:border-b-0">
+      {/* 소비 체크 버튼 - 좌측 */}
+      {!isConsumed && onConsume ? (
+        <button
+          onClick={(e) => { e.stopPropagation(); onConsume(item.id) }}
+          className="flex-shrink-0 size-7 rounded-full border-2 border-gray-300 hover:border-emerald-500 hover:bg-emerald-50 flex items-center justify-center transition-all active:scale-90 group"
+          title="소비 완료"
+        >
+          <CircleCheckBig className="size-4 text-gray-300 group-hover:text-emerald-500 transition-colors" />
+        </button>
+      ) : (
+        <div className="flex-shrink-0 size-7 rounded-full bg-gray-100 flex items-center justify-center">
+          <CircleCheckBig className="size-4 text-gray-400" />
+        </div>
+      )}
+
+      {/* 카테고리 아이콘 */}
       <div className={`flex-shrink-0 size-10 rounded-xl flex items-center justify-center ${iconColors}`}>
         <Icon className="size-5" />
       </div>
 
-      <Link href={`/items/${item.id}`} className="flex-1 min-w-0">
-        <div className="font-medium text-gray-900 truncate">{item.name}</div>
+      {/* 아이템 정보 - 클릭 시 드로어 열기 */}
+      <button
+        onClick={() => onEdit?.(item)}
+        className="flex-1 min-w-0 text-left"
+      >
+        <div className={`font-medium truncate ${isConsumed ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+          {item.name}
+        </div>
         <div className="text-xs text-gray-400 mt-0.5">
           {item.quantity}{item.unit} · {item.storage_type}
         </div>
-      </Link>
+      </button>
 
-      <div className="flex flex-col items-end gap-1.5">
-        <Badge variant="outline" className={`text-[11px] font-semibold ${STATUS_STYLES[status]}`}>
-          {dDayText}
-        </Badge>
-        {status !== 'consumed' && onConsume && (
-          <button
-            onClick={() => onConsume(item.id)}
-            className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition-colors"
-          >
-            <Check className="size-3 stroke-[2.5]" />
-            소비
-          </button>
-        )}
-      </div>
+      {/* D-day 뱃지 */}
+      <Badge variant="outline" className={`text-[11px] font-semibold shrink-0 ${STATUS_STYLES[status]}`}>
+        {dDayText}
+      </Badge>
     </div>
   )
 }

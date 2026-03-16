@@ -5,13 +5,14 @@ import { BottomNav } from '@/components/bottom-nav'
 import { StatsCards } from '@/components/stats-cards'
 import { DashboardHero } from '@/components/dashboard-hero'
 import { ItemCard } from '@/components/item-card'
+import { ItemEditDrawer } from '@/components/item-edit-drawer'
 import { FilterTabs } from '@/components/filter-tabs'
 import { Skeleton } from '@/components/skeleton'
 import { useItems, useStats } from '@/hooks/use-items'
 import { calculateStatus, calculateDaysUntilExpiry } from '@/lib/status'
-import type { FridgeItemWithStatus } from '@/lib/types'
+import type { FridgeItem, FridgeItemWithStatus } from '@/lib/types'
 import Link from 'next/link'
-import { Plus, Refrigerator } from 'lucide-react'
+import { Plus, Refrigerator, Thermometer, Snowflake, Sun } from 'lucide-react'
 
 const STATUS_FILTERS = [
   { value: 'all', label: '전체' },
@@ -29,16 +30,26 @@ const STORAGE_FILTERS = [
 
 const STATUS_ORDER: Record<string, number> = { expired: 0, expiring_soon: 1, fresh: 2, consumed: 3 }
 
+const STORAGE_ICONS: Record<string, { icon: typeof Thermometer; color: string }> = {
+  '냉장': { icon: Thermometer, color: 'text-blue-500' },
+  '냉동': { icon: Snowflake, color: 'text-indigo-500' },
+  '실온': { icon: Sun, color: 'text-amber-500' },
+}
+
+const STORAGE_ORDER = ['냉장', '냉동', '실온']
+
 export default function DashboardPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [storageFilter, setStorageFilter] = useState('all')
+  const [editingItem, setEditingItem] = useState<FridgeItem | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   const params: Record<string, string> = {}
   if (statusFilter !== 'all') params.status = statusFilter
   if (storageFilter !== 'all') params.storage_type = storageFilter
 
   const { items, loading, refetch } = useItems(params)
-  const { stats, loading: statsLoading } = useStats()
+  const { stats, loading: statsLoading, refetch: refetchStats } = useStats()
 
   // FridgeItem -> FridgeItemWithStatus 계산
   const itemsWithStatus: FridgeItemWithStatus[] = useMemo(() => {
@@ -58,6 +69,19 @@ export default function DashboardPage() {
     })
   }, [itemsWithStatus])
 
+  // 보관 타입별 그룹핑
+  const groupedByStorage = useMemo(() => {
+    const groups: Record<string, FridgeItemWithStatus[]> = {}
+    for (const st of STORAGE_ORDER) {
+      const filtered = sortedItems.filter(i => i.storage_type === st)
+      if (filtered.length > 0) groups[st] = filtered
+    }
+    return groups
+  }, [sortedItems])
+
+  // 보관 필터가 특정 값이면 그룹핑 X, 전체일 때만 그룹핑
+  const showGrouped = storageFilter === 'all' && sortedItems.length > 0
+
   // 히어로용 데이터
   const expiringItems = useMemo(() => {
     return itemsWithStatus.filter(i => i.status === 'expiring_soon' || i.status === 'expired')
@@ -73,7 +97,20 @@ export default function DashboardPage() {
 
   const handleConsume = async (id: string) => {
     const res = await fetch(`/api/items/${id}/consume`, { method: 'PATCH' })
-    if (res.ok) refetch()
+    if (res.ok) {
+      refetch()
+      refetchStats()
+    }
+  }
+
+  const handleEdit = (item: FridgeItem) => {
+    setEditingItem(item)
+    setDrawerOpen(true)
+  }
+
+  const handleSaved = () => {
+    refetch()
+    refetchStats()
   }
 
   const handleFilterExpiring = () => {
@@ -83,6 +120,12 @@ export default function DashboardPage() {
   const handleStatClick = (status: string) => {
     setStatusFilter(prev => prev === status ? 'all' : status)
   }
+
+  const renderItemList = (items: FridgeItemWithStatus[]) => (
+    items.map(item => (
+      <ItemCard key={item.id} item={item} onConsume={handleConsume} onEdit={handleEdit} />
+    ))
+  )
 
   return (
     <div className="pb-20 bg-gray-50/50 min-h-screen">
@@ -139,26 +182,53 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="mx-4 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        {loading ? (
-          <div className="p-4 space-y-3">
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-          </div>
-        ) : sortedItems.length === 0 ? (
+      {loading ? (
+        <div className="mx-4 bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-3">
+          <Skeleton className="h-16 rounded-xl" />
+          <Skeleton className="h-16 rounded-xl" />
+          <Skeleton className="h-16 rounded-xl" />
+        </div>
+      ) : sortedItems.length === 0 ? (
+        <div className="mx-4 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="flex flex-col items-center justify-center py-16">
             <div className="size-12 bg-gray-100 rounded-2xl flex items-center justify-center mb-3">
               <Refrigerator className="size-6 text-gray-300" />
             </div>
             <p className="text-gray-400 text-sm">해당하는 식품이 없어요</p>
           </div>
-        ) : (
-          sortedItems.map(item => (
-            <ItemCard key={item.id} item={item} onConsume={handleConsume} />
-          ))
-        )}
-      </div>
+        </div>
+      ) : showGrouped ? (
+        // 보관 타입별 그룹핑
+        <div className="mx-4 space-y-3">
+          {Object.entries(groupedByStorage).map(([storageType, groupItems]) => {
+            const storageInfo = STORAGE_ICONS[storageType]
+            const StorageIcon = storageInfo?.icon || Thermometer
+            const iconColor = storageInfo?.color || 'text-gray-500'
+            return (
+              <div key={storageType} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="flex items-center gap-2 px-4 py-2.5 bg-gray-50/80 border-b border-gray-100">
+                  <StorageIcon className={`size-4 ${iconColor}`} />
+                  <span className="text-sm font-semibold text-gray-700">{storageType}</span>
+                  <span className="text-xs text-gray-400 ml-auto">{groupItems.length}개</span>
+                </div>
+                {renderItemList(groupItems)}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        // 특정 보관 타입 필터 시 플랫 리스트
+        <div className="mx-4 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          {renderItemList(sortedItems)}
+        </div>
+      )}
+
+      <ItemEditDrawer
+        item={editingItem}
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        onSaved={handleSaved}
+      />
 
       <BottomNav />
     </div>
