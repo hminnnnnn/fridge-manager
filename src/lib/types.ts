@@ -22,3 +22,26 @@ export interface ScannedItem {
 }
 
 export interface DashboardStats { total: number; expiring_soon: number; expired: number; }
+
+export interface RecipeIngredient {
+  name: string
+  amount: string
+  from_fridge: boolean
+  is_expiring: boolean
+}
+
+export interface RecommendedRecipe {
+  title: string
+  difficulty: '쉬움' | '보통' | '어려움'
+  cook_time: string
+  description: string
+  ingredients: RecipeIngredient[]
+  steps: string[]
+  used_fridge_items: string[]
+}
+
+export interface SavedRecipe extends RecommendedRecipe {
+  id: string
+  user_id: string
+  created_at: string
+}
