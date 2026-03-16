@@ -43,9 +43,26 @@
 - 메시지 텍스트: `text-lg font-bold text-gray-900` (B 명료성)
 - 임박 아이템 미니카드: 이름 + D-day 뱃지 + 소비 버튼
 
+### 데이터 흐름
+
+**FridgeItemWithStatus 생성**: 클라이언트 사이드에서 계산.
+- `useItems`가 반환하는 `FridgeItem[]`에 대해 `dashboard/page.tsx`에서 `calculateStatus()`와 `calculateDaysUntilExpiry()`를 적용하여 `FridgeItemWithStatus[]`를 생성
+- 이 함수들은 이미 `src/lib/status.ts`에 존재하며 `ItemCard`에서도 사용 중
+- API 변경 불필요
+
+**히어로 데이터 도출**:
+- `expiringItems`: status가 `expiring_soon` 또는 `expired`인 아이템 필터링 (최대 3개)
+- `nearestExpiring`: 모두 신선일 때 `days_until_expiry`가 가장 작은 아이템 1개
+- 빈 냉장고 판단: `items.length === 0` (consumed 제외)
+
+**히어로 CTA 동작**:
+- "스캔하기": `router.push('/scan')`
+- "직접 추가": `router.push('/items/new')`
+- "전체 보기": 같은 페이지의 `setStatusFilter('expiring_soon')` 호출 → 아이템 리스트가 자동 필터링됨 (기존 필터 연동 활용)
+
 ### 컴포넌트
 - `DashboardHero` — 새 컴포넌트, `ExpiryBanner` 대체
-- Props: `stats: DashboardStats`, `expiringItems: FridgeItemWithStatus[]`
+- Props: `stats: DashboardStats`, `expiringItems: FridgeItemWithStatus[]`, `nearestExpiring: FridgeItemWithStatus | null`, `onFilterExpiring: () => void`, `onConsume: (id: string) => void`
 
 ---
 
@@ -68,13 +85,15 @@
 
 ## 3. 아이템 리스트 개선
 
-### 기본 정렬: 임박순
+### 기본 정렬: 임박순 (클라이언트 사이드)
+- `dashboard/page.tsx`에서 `FridgeItemWithStatus[]`를 정렬
 - 소비 완료 아이템은 하단으로
 - 만료 → 임박 → 신선 순서
 - 같은 상태 내에서는 D-day 오름차순
+- 정렬은 `useMemo`로 메모이제이션
 
 ### ItemCard 비주얼
-- 카드 좌측: 카테고리 아이콘 배경을 더 큰 원형으로 (`size-10`, 현재 `size-9`)
+- 카드 좌측: 카테고리 아이콘 배경 `size-10` 유지 (현재 이미 적용됨)
 - D-day 뱃지: 그라데이션 적용 (B 스타일)
   - 만료: `bg-gradient-to-r from-red-500 to-red-600 text-white`
   - 임박: `bg-gradient-to-r from-amber-400 to-amber-500 text-white`
@@ -171,6 +190,7 @@ function Skeleton({ className }: { className?: string }) {
 
 ### 삭제 파일
 - `src/components/expiry-banner.tsx` — DashboardHero로 대체
+- `dashboard/page.tsx`에서 `ExpiryBanner` import도 제거하고 `DashboardHero`로 교체
 
 ## 기술 결정
 - **네이티브 select 유지** — 모바일에서 OS 네이티브 피커가 UX 상 우수, 스타일만 통일
