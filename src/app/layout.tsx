@@ -27,7 +27,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko" className={cn("font-sans", geist.variable)}>
-      <body className={`${inter.className} bg-gray-50 min-h-screen`}>
+      <body suppressHydrationWarning className={`${inter.className} bg-gray-50 min-h-screen`}>
         <main className="max-w-md mx-auto min-h-screen bg-white">
           {children}
         </main>

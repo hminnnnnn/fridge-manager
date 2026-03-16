@@ -44,10 +44,10 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 const STATUS_STYLES: Record<ItemStatus, string> = {
-  fresh: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  expiring_soon: 'bg-amber-50 text-amber-700 border-amber-200',
-  expired: 'bg-red-50 text-red-700 border-red-200',
-  consumed: 'bg-gray-50 text-gray-500 border-gray-200',
+  fresh: 'bg-emerald-100 text-emerald-700 border-0',
+  expiring_soon: 'bg-gradient-to-r from-amber-400 to-amber-500 text-white border-0',
+  expired: 'bg-gradient-to-r from-red-500 to-red-600 text-white border-0',
+  consumed: 'bg-gray-100 text-gray-500 border-0',
 }
 
 const STATUS_LABELS: Record<ItemStatus, string> = {
@@ -74,7 +74,7 @@ export function ItemCard({ item, onConsume }: ItemCardProps) {
     : `D-${daysLeft}`
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3.5 bg-white hover:bg-gray-50/50 transition-colors border-b border-gray-100 last:border-b-0">
+    <div className="flex items-center gap-3 px-4 py-3.5 bg-white hover:bg-gray-50/80 hover:shadow-sm transition-all border-b border-gray-100 last:border-b-0">
       <div className={`flex-shrink-0 size-10 rounded-xl flex items-center justify-center ${iconColors}`}>
         <Icon className="size-5" />
       </div>
@@ -87,7 +87,7 @@ export function ItemCard({ item, onConsume }: ItemCardProps) {
       </Link>
 
       <div className="flex flex-col items-end gap-1.5">
-        <Badge variant="outline" className={`text-[11px] font-semibold border ${STATUS_STYLES[status]}`}>
+        <Badge variant="outline" className={`text-[11px] font-semibold ${STATUS_STYLES[status]}`}>
           {dDayText}
         </Badge>
         {status !== 'consumed' && onConsume && (

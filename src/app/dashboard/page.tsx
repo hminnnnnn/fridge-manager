@@ -1,14 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { BottomNav } from '@/components/bottom-nav'
 import { StatsCards } from '@/components/stats-cards'
-import { ExpiryBanner } from '@/components/expiry-banner'
+import { DashboardHero } from '@/components/dashboard-hero'
 import { ItemCard } from '@/components/item-card'
 import { FilterTabs } from '@/components/filter-tabs'
+import { Skeleton } from '@/components/skeleton'
 import { useItems, useStats } from '@/hooks/use-items'
+import { calculateStatus, calculateDaysUntilExpiry } from '@/lib/status'
+import type { FridgeItemWithStatus } from '@/lib/types'
 import Link from 'next/link'
-import { Plus, ScanLine, Loader2, Refrigerator } from 'lucide-react'
+import { Plus, Refrigerator } from 'lucide-react'
 
 const STATUS_FILTERS = [
   { value: 'all', label: '전체' },
@@ -24,6 +27,8 @@ const STORAGE_FILTERS = [
   { value: '실온', label: '실온' },
 ]
 
+const STATUS_ORDER: Record<string, number> = { expired: 0, expiring_soon: 1, fresh: 2, consumed: 3 }
+
 export default function DashboardPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [storageFilter, setStorageFilter] = useState('all')
@@ -33,14 +38,48 @@ export default function DashboardPage() {
   if (storageFilter !== 'all') params.storage_type = storageFilter
 
   const { items, loading, refetch } = useItems(params)
-  const { stats } = useStats()
+  const { stats, loading: statsLoading } = useStats()
+
+  // FridgeItem -> FridgeItemWithStatus 계산
+  const itemsWithStatus: FridgeItemWithStatus[] = useMemo(() => {
+    return items.map(item => ({
+      ...item,
+      status: calculateStatus(item.expiry_date, item.consumed_at),
+      days_until_expiry: calculateDaysUntilExpiry(item.expiry_date),
+    }))
+  }, [items])
+
+  // 임박순 정렬
+  const sortedItems = useMemo(() => {
+    return [...itemsWithStatus].sort((a, b) => {
+      const orderDiff = (STATUS_ORDER[a.status] ?? 4) - (STATUS_ORDER[b.status] ?? 4)
+      if (orderDiff !== 0) return orderDiff
+      return a.days_until_expiry - b.days_until_expiry
+    })
+  }, [itemsWithStatus])
+
+  // 히어로용 데이터
+  const expiringItems = useMemo(() => {
+    return itemsWithStatus.filter(i => i.status === 'expiring_soon' || i.status === 'expired')
+  }, [itemsWithStatus])
+
+  const nearestExpiring = useMemo(() => {
+    const freshItems = itemsWithStatus.filter(i => i.status === 'fresh')
+    if (freshItems.length === 0) return null
+    return freshItems.reduce((min, item) =>
+      item.days_until_expiry < min.days_until_expiry ? item : min
+    )
+  }, [itemsWithStatus])
 
   const handleConsume = async (id: string) => {
     const res = await fetch(`/api/items/${id}/consume`, { method: 'PATCH' })
     if (res.ok) refetch()
   }
 
-  // 통계 카드 클릭 → 상태 필터 전환
+  const handleFilterExpiring = () => {
+    setStatusFilter('expiring_soon')
+  }
+
   const handleStatClick = (status: string) => {
     setStatusFilter(prev => prev === status ? 'all' : status)
   }
@@ -63,15 +102,30 @@ export default function DashboardPage() {
             직접 추가
           </Link>
         </div>
-        <StatsCards
-          stats={stats}
-          activeFilter={statusFilter}
-          onStatClick={handleStatClick}
-        />
+
+        {statsLoading ? (
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            <Skeleton className="h-[88px] rounded-2xl" />
+            <Skeleton className="h-[88px] rounded-2xl" />
+            <Skeleton className="h-[88px] rounded-2xl" />
+          </div>
+        ) : (
+          <StatsCards stats={stats} activeFilter={statusFilter} onStatClick={handleStatClick} />
+        )}
       </div>
 
       <div className="px-4 mb-4">
-        <ExpiryBanner expiringCount={stats.expiring_soon} expiredCount={stats.expired} />
+        {statsLoading ? (
+          <Skeleton className="h-24 rounded-2xl" />
+        ) : (
+          <DashboardHero
+            stats={stats}
+            expiringItems={expiringItems}
+            nearestExpiring={nearestExpiring}
+            onFilterExpiring={handleFilterExpiring}
+            onConsume={handleConsume}
+          />
+        )}
       </div>
 
       <div className="px-4 space-y-2.5 mb-4">
@@ -87,26 +141,20 @@ export default function DashboardPage() {
 
       <div className="mx-4 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-            <Loader2 className="size-6 animate-spin mb-2" />
-            <span className="text-sm">불러오는 중...</span>
+          <div className="p-4 space-y-3">
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
           </div>
-        ) : items.length === 0 ? (
+        ) : sortedItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16">
             <div className="size-12 bg-gray-100 rounded-2xl flex items-center justify-center mb-3">
               <Refrigerator className="size-6 text-gray-300" />
             </div>
-            <p className="text-gray-400 text-sm mb-3">냉장고가 비어있어요</p>
-            <Link
-              href="/scan"
-              className="inline-flex items-center gap-1.5 text-emerald-600 text-sm font-medium bg-emerald-50 px-4 py-2 rounded-full hover:bg-emerald-100 transition-colors"
-            >
-              <ScanLine className="size-4" />
-              스크린샷으로 채우기
-            </Link>
+            <p className="text-gray-400 text-sm">해당하는 식품이 없어요</p>
           </div>
         ) : (
-          items.map(item => (
+          sortedItems.map(item => (
             <ItemCard key={item.id} item={item} onConsume={handleConsume} />
           ))
         )}

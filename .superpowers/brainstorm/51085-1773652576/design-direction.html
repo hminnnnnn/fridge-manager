@@ -1,0 +1,154 @@
+<h2>UI 디자인 방향</h2>
+<p class="subtitle">냉장고 관리 앱에 어울리는 비주얼 스타일을 골라주세요</p>
+
+<div class="cards" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)" style="cursor:pointer;">
+    <div class="card-image" style="padding:20px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);min-height:220px;">
+      <!-- Clean & Fresh mockup -->
+      <div style="background:white;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div style="font-size:11px;color:#6b7280;margin-bottom:6px;">오늘의 냉장고</div>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;background:#f0fdf4;border-radius:8px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#16a34a;">12</div>
+            <div style="font-size:10px;color:#6b7280;">전체</div>
+          </div>
+          <div style="flex:1;background:#fef3c7;border-radius:8px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#d97706;">3</div>
+            <div style="font-size:10px;color:#6b7280;">임박</div>
+          </div>
+          <div style="flex:1;background:#fee2e2;border-radius:8px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#dc2626;">1</div>
+            <div style="font-size:10px;color:#6b7280;">만료</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:white;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <div style="width:36px;height:36px;background:#dcfce7;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;">🥬</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;">시금치</div>
+            <div style="font-size:11px;color:#6b7280;">채소 · 냉장</div>
+          </div>
+          <div style="padding:3px 8px;background:#fef3c7;border-radius:12px;font-size:11px;color:#d97706;font-weight:500;">D-2</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Clean & Fresh</h3>
+      <p>밝은 화이트 배경, 부드러운 그림자, 둥근 카드. 에메랄드/그린 포인트 유지. 정돈된 느낌.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)" style="cursor:pointer;">
+    <div class="card-image" style="padding:20px;background:linear-gradient(135deg,#eff6ff,#dbeafe);min-height:220px;">
+      <!-- Modern & Bold mockup -->
+      <div style="background:white;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06);border:1px solid #e5e7eb;">
+        <div style="font-size:11px;color:#6b7280;margin-bottom:6px;font-weight:600;letter-spacing:0.5px;">MY FRIDGE</div>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;background:linear-gradient(135deg,#3b82f6,#2563eb);border-radius:12px;padding:8px;text-align:center;color:white;">
+            <div style="font-size:18px;font-weight:700;">12</div>
+            <div style="font-size:10px;opacity:0.85;">전체</div>
+          </div>
+          <div style="flex:1;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:12px;padding:8px;text-align:center;color:white;">
+            <div style="font-size:18px;font-weight:700;">3</div>
+            <div style="font-size:10px;opacity:0.85;">임박</div>
+          </div>
+          <div style="flex:1;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:12px;padding:8px;text-align:center;color:white;">
+            <div style="font-size:18px;font-weight:700;">1</div>
+            <div style="font-size:10px;opacity:0.85;">만료</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:white;border-radius:16px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);border:1px solid #e5e7eb;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,#bbf7d0,#86efac);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;">🥬</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:700;">시금치</div>
+            <div style="font-size:11px;color:#9ca3af;">채소 · 냉장</div>
+          </div>
+          <div style="padding:4px 10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);border-radius:20px;font-size:11px;color:white;font-weight:600;">D-2</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Modern & Bold</h3>
+      <p>그라데이션 포인트, 두꺼운 폰트, 강한 색상 대비. 블루 계열 메인. 활기차고 눈에 띄는 느낌.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)" style="cursor:pointer;">
+    <div class="card-image" style="padding:20px;background:linear-gradient(135deg,#faf5ff,#f3e8ff);min-height:220px;">
+      <!-- Minimal & Soft mockup -->
+      <div style="background:white;border-radius:14px;padding:14px;margin-bottom:10px;border:1.5px solid #f3e8ff;">
+        <div style="font-size:11px;color:#a78bfa;margin-bottom:6px;font-weight:500;">오늘의 냉장고</div>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;border:1.5px solid #e9d5ff;border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#7c3aed;">12</div>
+            <div style="font-size:10px;color:#a78bfa;">전체</div>
+          </div>
+          <div style="flex:1;border:1.5px solid #fde68a;border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#d97706;">3</div>
+            <div style="font-size:10px;color:#a78bfa;">임박</div>
+          </div>
+          <div style="flex:1;border:1.5px solid #fecaca;border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#dc2626;">1</div>
+            <div style="font-size:10px;color:#a78bfa;">만료</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:white;border-radius:14px;padding:12px;border:1.5px solid #f3e8ff;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:36px;height:36px;background:#f5f3ff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;border:1.5px solid #e9d5ff;">🥬</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:#4c1d95;">시금치</div>
+            <div style="font-size:11px;color:#a78bfa;">채소 · 냉장</div>
+          </div>
+          <div style="padding:3px 8px;border:1.5px solid #fde68a;border-radius:12px;font-size:11px;color:#d97706;font-weight:500;">D-2</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Minimal & Soft</h3>
+      <p>보더 기반, 그림자 최소화, 파스텔 퍼플 톤. 차분하고 깔끔한 느낌.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="d" onclick="toggleSelect(this)" style="cursor:pointer;">
+    <div class="card-image" style="padding:20px;background:#111827;min-height:220px;">
+      <!-- Dark & Premium mockup -->
+      <div style="background:#1f2937;border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #374151;">
+        <div style="font-size:11px;color:#9ca3af;margin-bottom:6px;">오늘의 냉장고</div>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;background:#374151;border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#34d399;">12</div>
+            <div style="font-size:10px;color:#9ca3af;">전체</div>
+          </div>
+          <div style="flex:1;background:#374151;border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#fbbf24;">3</div>
+            <div style="font-size:10px;color:#9ca3af;">임박</div>
+          </div>
+          <div style="flex:1;background:#374151;border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;color:#f87171;">1</div>
+            <div style="font-size:10px;color:#9ca3af;">만료</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:#1f2937;border-radius:14px;padding:12px;border:1px solid #374151;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:36px;height:36px;background:#374151;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;">🥬</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:#f9fafb;">시금치</div>
+            <div style="font-size:11px;color:#6b7280;">채소 · 냉장</div>
+          </div>
+          <div style="padding:3px 8px;background:#78350f;border-radius:12px;font-size:11px;color:#fbbf24;font-weight:500;">D-2</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>D. Dark & Premium</h3>
+      <p>다크 배경, 네온 포인트 컬러. 고급스럽고 모던한 느낌. 눈 피로도 적음.</p>
+    </div>
+  </div>
+
+</div>

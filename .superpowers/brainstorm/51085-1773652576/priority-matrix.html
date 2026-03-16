@@ -1,0 +1,42 @@
+<h2>개선 방향 우선순위</h2>
+<p class="subtitle">선택하신 3개 방향의 구현 난이도 × 사용자 임팩트를 분석했습니다. 어떤 순서로 진행할까요?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>실용성 먼저 → UI → 소셜 (추천)</h3>
+      <p><strong>근거:</strong> 현재 앱은 데이터를 넣고 보기만 가능. 푸시 알림(만료 임박), 장보기 리스트 같은 실용 기능이 없으면 매일 앱을 열 이유가 부족합니다. 기반을 탄탄히 한 뒤 UI를 다듬고, 마지막에 소셜을 얹는 순서.</p>
+      <div style="margin-top:12px;padding:12px;background:#f0fdf4;border-radius:8px;font-size:14px;">
+        <div>1️⃣ <strong>실용성</strong> — 푸시 알림, 장보기 리스트, 소비 패턴 통계</div>
+        <div>2️⃣ <strong>UI/UX</strong> — 전체 리디자인, 온보딩, 다크모드</div>
+        <div>3️⃣ <strong>소셜</strong> — 가족 냉장고 공유, 레시피 공유</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>UI 먼저 → 실용성 → 소셜</h3>
+      <p><strong>근거:</strong> 현재 디자인이 불만족스러운 상태에서 기능을 추가하면 리디자인 때 다시 손봐야 합니다. UI를 먼저 확립하고 그 위에 기능을 쌓는 순서.</p>
+      <div style="margin-top:12px;padding:12px;background:#eff6ff;border-radius:8px;font-size:14px;">
+        <div>1️⃣ <strong>UI/UX</strong> — 디자인 시스템 확립, 리디자인</div>
+        <div>2️⃣ <strong>실용성</strong> — 알림, 장보기 리스트</div>
+        <div>3️⃣ <strong>소셜</strong> — 공유 기능</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>실용성 + UI 동시 → 소셜</h3>
+      <p><strong>근거:</strong> 실용 기능을 추가하면서 동시에 해당 화면을 리디자인합니다. 새 기능은 새 디자인으로, 기존 화면은 점진적으로 개선. 소셜은 마지막.</p>
+      <div style="margin-top:12px;padding:12px;background:#fefce8;border-radius:8px;font-size:14px;">
+        <div>1️⃣ <strong>실용성 + UI</strong> — 기능 추가와 리디자인을 병행</div>
+        <div>2️⃣ <strong>소셜</strong> — 공유 기능</div>
+      </div>
+    </div>
+  </div>
+</div>

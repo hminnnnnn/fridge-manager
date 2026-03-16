@@ -32,28 +32,32 @@ export async function POST(request: Request) {
     )
   }
 
-  // Upload to Supabase Storage
+  // Read buffer ONCE before any consumption
+  const buffer = await image.arrayBuffer()
+  const base64 = Buffer.from(buffer).toString('base64')
+
+  // Upload to Supabase Storage (use buffer copy)
   const fileName = `${user.id}/${Date.now()}-${image.name}`
   const { error: uploadError } = await supabase.storage
     .from('scans')
-    .upload(fileName, image)
+    .upload(fileName, Buffer.from(buffer), {
+      contentType: image.type,
+    })
 
   if (uploadError) {
+    console.error('[scan] Storage upload error:', uploadError)
     return NextResponse.json(
       { error: '이미지 업로드에 실패했습니다.' },
       { status: 500 }
     )
   }
 
-  // Convert to base64 for Claude
-  const buffer = await image.arrayBuffer()
-  const base64 = Buffer.from(buffer).toString('base64')
-
   // Call Claude Vision API
   let result
   try {
     result = await analyzeScreenshot(base64, image.type)
   } catch (error: unknown) {
+    console.error('[scan] Claude API error:', error)
     const isRateLimit = error instanceof Error && error.message.includes('rate')
     if (isRateLimit) {
       return NextResponse.json(
@@ -62,7 +66,7 @@ export async function POST(request: Request) {
       )
     }
     return NextResponse.json(
-      { error: 'SCAN_FAILED', message: '이미지에서 상품 정보를 인식할 수 없습니다.' },
+      { error: 'SCAN_FAILED', message: error instanceof Error ? error.message : '이미지에서 상품 정보를 인식할 수 없습니다.' },
       { status: 422 }
     )
   }

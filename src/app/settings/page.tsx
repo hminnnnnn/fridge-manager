@@ -1,10 +1,10 @@
-// src/app/settings/page.tsx
 'use client'
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BottomNav } from '@/components/bottom-nav'
+import { Settings, User, Mail, LogOut } from 'lucide-react'
 
 export default function SettingsPage() {
   const router = useRouter()
@@ -28,27 +28,43 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="pb-20">
+    <div className="pb-20 bg-gray-50/50 min-h-screen">
       <div className="px-4 pt-6 pb-4">
-        <h1 className="text-xl font-bold text-gray-900 mb-6">⚙️ 설정</h1>
-
-        <div className="space-y-4">
-          <div className="bg-gray-50 rounded-lg p-4">
-            <div className="text-sm text-gray-500 mb-1">이름</div>
-            <div className="font-medium text-gray-900">{displayName}</div>
+        <div className="flex items-center gap-2.5 mb-6">
+          <div className="size-9 bg-emerald-100 rounded-xl flex items-center justify-center">
+            <Settings className="size-5 text-emerald-600" />
           </div>
-          <div className="bg-gray-50 rounded-lg p-4">
-            <div className="text-sm text-gray-500 mb-1">이메일</div>
-            <div className="font-medium text-gray-900">{email}</div>
-          </div>
-
-          <button
-            onClick={handleLogout}
-            className="w-full py-3 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition"
-          >
-            로그아웃
-          </button>
+          <h1 className="text-xl font-bold text-gray-900">설정</h1>
         </div>
+
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-4">
+          <div className="flex items-center gap-3 px-4 py-4 border-b border-gray-100">
+            <div className="size-9 bg-gray-100 rounded-xl flex items-center justify-center">
+              <User className="size-4 text-gray-500" />
+            </div>
+            <div>
+              <div className="text-xs text-gray-400">이름</div>
+              <div className="font-medium text-gray-900 text-sm">{displayName}</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 px-4 py-4">
+            <div className="size-9 bg-gray-100 rounded-xl flex items-center justify-center">
+              <Mail className="size-4 text-gray-500" />
+            </div>
+            <div>
+              <div className="text-xs text-gray-400">이메일</div>
+              <div className="font-medium text-gray-900 text-sm">{email}</div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center justify-center gap-2 py-3 bg-white border border-gray-200 text-gray-600 rounded-2xl font-medium hover:bg-gray-50 transition-colors shadow-sm"
+        >
+          <LogOut className="size-4" />
+          로그아웃
+        </button>
       </div>
       <BottomNav />
     </div>

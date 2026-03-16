@@ -1,0 +1,41 @@
+<h2>구현 로드맵</h2>
+<p class="subtitle">3개 작업을 어떤 순서로, 어떻게 묶어서 진행할까요?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>UI 리디자인 먼저 → 장보기 리스트 (추천)</h3>
+      <p>디자인 기반을 먼저 잡고, 장보기 리스트는 새 디자인 위에 바로 구현합니다. 재작업이 없습니다.</p>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:14px;">
+        <div style="padding:8px 14px;background:#dcfce7;border-radius:8px;font-weight:600;">Phase 1<br/><span style="font-weight:400;font-size:13px;">전체 UI 리디자인<br/>+ 대시보드 강화</span></div>
+        <div style="font-size:20px;">→</div>
+        <div style="padding:8px 14px;background:#dbeafe;border-radius:8px;font-weight:600;">Phase 2<br/><span style="font-weight:400;font-size:13px;">장보기 리스트<br/>(새 디자인 적용)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>장보기 리스트 먼저 → UI 리디자인</h3>
+      <p>기능을 먼저 만들고 나중에 전체 디자인을 통일합니다. 장보기 리스트 UI를 두 번 만들 수 있습니다.</p>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:14px;">
+        <div style="padding:8px 14px;background:#dbeafe;border-radius:8px;font-weight:600;">Phase 1<br/><span style="font-weight:400;font-size:13px;">장보기 리스트<br/>(현재 디자인)</span></div>
+        <div style="font-size:20px;">→</div>
+        <div style="padding:8px 14px;background:#dcfce7;border-radius:8px;font-weight:600;">Phase 2<br/><span style="font-weight:400;font-size:13px;">전체 UI 리디자인<br/>+ 대시보드 강화</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>한 번에 전부</h3>
+      <p>하나의 큰 스펙으로 UI 리디자인 + 장보기 리스트를 동시에 진행합니다. 스펙이 크고 복잡해질 수 있습니다.</p>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:14px;">
+        <div style="padding:8px 14px;background:#fef9c3;border-radius:8px;font-weight:600;">All-in-One<br/><span style="font-weight:400;font-size:13px;">UI 리디자인 + 대시보드<br/>+ 장보기 리스트</span></div>
+      </div>
+    </div>
+  </div>
+</div>
