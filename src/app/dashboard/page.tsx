@@ -14,13 +14,6 @@ import type { FridgeItem, FridgeItemWithStatus } from '@/lib/types'
 import Link from 'next/link'
 import { Plus, Refrigerator, Thermometer, Snowflake, Sun } from 'lucide-react'
 
-const STATUS_FILTERS = [
-  { value: 'all', label: '전체' },
-  { value: 'expiring_soon', label: '임박' },
-  { value: 'expired', label: '만료' },
-  { value: 'fresh', label: '신선' },
-]
-
 const STORAGE_FILTERS = [
   { value: 'all', label: '전체' },
   { value: '냉장', label: '냉장' },
@@ -129,37 +122,38 @@ export default function DashboardPage() {
 
   return (
     <div className="pb-20 bg-gray-50/50 min-h-screen">
-      <div className="px-4 pt-6 pb-4">
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 bg-emerald-100 rounded-xl flex items-center justify-center">
-              <Refrigerator className="size-5 text-emerald-600" />
+      <div className="px-4 pt-4 pb-2">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <div className="size-8 bg-emerald-100 rounded-xl flex items-center justify-center">
+              <Refrigerator className="size-4 text-emerald-600" />
             </div>
-            <h1 className="text-xl font-bold text-gray-900">내 냉장고</h1>
+            <h1 className="text-lg font-bold text-gray-900">내 냉장고</h1>
           </div>
           <Link
             href="/items/new"
-            className="flex items-center gap-1 text-sm text-emerald-600 font-medium bg-emerald-50 px-3 py-1.5 rounded-full hover:bg-emerald-100 transition-colors"
+            className="flex items-center gap-1 text-xs text-emerald-600 font-medium bg-emerald-50 px-2.5 py-1 rounded-full hover:bg-emerald-100 transition-colors"
           >
-            <Plus className="size-4" />
+            <Plus className="size-3.5" />
             직접 추가
           </Link>
         </div>
 
         {statsLoading ? (
-          <div className="grid grid-cols-3 gap-3 mb-4">
-            <Skeleton className="h-[88px] rounded-2xl" />
-            <Skeleton className="h-[88px] rounded-2xl" />
-            <Skeleton className="h-[88px] rounded-2xl" />
+          <div className="grid grid-cols-4 gap-1.5 mb-2">
+            <Skeleton className="h-[56px] rounded-xl" />
+            <Skeleton className="h-[56px] rounded-xl" />
+            <Skeleton className="h-[56px] rounded-xl" />
+            <Skeleton className="h-[56px] rounded-xl" />
           </div>
         ) : (
           <StatsCards stats={stats} activeFilter={statusFilter} onStatClick={handleStatClick} />
         )}
       </div>
 
-      <div className="px-4 mb-4">
+      <div className="px-4 mb-2">
         {statsLoading ? (
-          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-16 rounded-xl" />
         ) : (
           <DashboardHero
             stats={stats}
@@ -171,15 +165,8 @@ export default function DashboardPage() {
         )}
       </div>
 
-      <div className="px-4 space-y-2.5 mb-4">
-        <div>
-          <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1 block">상태</span>
-          <FilterTabs options={STATUS_FILTERS} selected={statusFilter} onChange={setStatusFilter} />
-        </div>
-        <div>
-          <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1 block">보관</span>
-          <FilterTabs options={STORAGE_FILTERS} selected={storageFilter} onChange={setStorageFilter} />
-        </div>
+      <div className="px-4 mb-2">
+        <FilterTabs options={STORAGE_FILTERS} selected={storageFilter} onChange={setStorageFilter} />
       </div>
 
       {loading ? (

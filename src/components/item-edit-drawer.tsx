@@ -40,7 +40,17 @@ export function ItemEditDrawer({ item, open, onOpenChange, onSaved }: ItemEditDr
   const handleSave = async () => {
     if (!form) return
     setSaving(true)
-    const { id: _id, user_id: _uid, created_at: _ca, updated_at: _ua, scan_id: _sid, consumed_at: _con, ...updates } = form
+    // Explicitly pick only DB columns — form may be FridgeItemWithStatus at runtime
+    // which includes computed fields (status, days_until_expiry) that don't exist in DB
+    const updates = {
+      name: form.name,
+      quantity: form.quantity,
+      unit: form.unit,
+      category: form.category,
+      storage_type: form.storage_type,
+      expiry_date: form.expiry_date,
+      memo: form.memo,
+    }
     const res = await fetch(`/api/items/${form.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
